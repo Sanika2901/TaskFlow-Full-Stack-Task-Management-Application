@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Register | TaskFlow{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">GET STARTED</p><h1>Create your account</h1>
+  <form method="post">
+    <label>Full name</label><input name="name" required maxlength="80">
+    <label>Email address</label><input type="email" name="email" required>
+    <label>Password</label><input type="password" name="password" minlength="6" required>
+    <button class="primary full" type="submit">Create account</button>
+  </form>
+  <p class="center muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

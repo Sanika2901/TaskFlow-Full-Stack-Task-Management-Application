@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | TaskFlow{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">YOUR WORKSPACE</p><h1>Task dashboard</h1><p class="muted">A clear view of what needs your attention.</p></div>
+  <a class="primary button-link" href="{{ url_for('add_task') }}">+ Add task</a>
+</div>
+<div class="stats">
+  <div class="stat"><span>Total tasks</span><strong>{{ counts.total or 0 }}</strong></div>
+  <div class="stat"><span>Pending</span><strong>{{ counts.pending or 0 }}</strong></div>
+  <div class="stat"><span>In progress</span><strong>{{ counts.progress or 0 }}</strong></div>
+  <div class="stat"><span>Completed</span><strong>{{ counts.completed or 0 }}</strong></div>
+</div>
+<form class="filters" method="get">
+  <input name="q" value="{{ search }}" placeholder="Search tasks...">
+  <select name="status">
+    <option value="">All statuses</option>
+    {% for s in ['Pending','In Progress','Completed'] %}
+      <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button class="secondary" type="submit">Filter</button>
+  <a class="muted" href="{{ url_for('dashboard') }}">Clear</a>
+</form>
+<section class="task-list">
+  {% for task in tasks %}
+  <article class="task-card">
+    <div class="task-main">
+      <div class="task-title-row"><h3>{{ task.title }}</h3><span class="pill {{ task.status|lower|replace(' ', '-') }}">{{ task.status }}</span></div>
+      {% if task.description %}<p class="muted">{{ task.description }}</p>{% endif %}
+      <div class="meta"><span>Priority: <b>{{ task.priority }}</b></span><span>Due: {{ task.due_date or 'Not set' }}</span></div>
+    </div>
+    <div class="actions"><a href="{{ url_for('edit_task', task_id=task.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task?')">
+        <button class="link-danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty"><h3>No tasks found</h3><p class="muted">Add a task to get started, or change your filters.</p><a href="{{ url_for('add_task') }}">Create your first task</a></div>
+  {% endfor %}
+</section>
+{% endblock %}
